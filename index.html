@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Keila Benliro</title>
+  <style>
+    /* ===== Simple Reset ===== */
+    * { box-sizing: border-box; }
+    html,body { height:100%; margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    /* ===== Theme variables ===== */
+    :root {
+      --bg: #fbfbfd;
+      --text: #0f1720;
+      --muted: #000000;
+      --panel: rgba(255,255,255,0.6);
+      --accent1: #7c3aed;
+      --accent2: #ec4899;
+      --glass-border: rgba(15,23,32,0.06);
+      --card-shadow: 0 6px 20px rgba(2,6,23,0.06);
+    }
+    html.dark {
+      --bg: transparent;
+      --text: #e6eef8;
+      --muted: #9ca3af;
+      --panel: rgba(7,10,12,0.6);
+      --glass-border: rgba(255,255,255,0.06);
+      --card-shadow: 0 6px 30px rgba(0,0,0,0.6);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ===== Starry Sky Background ===== */
+    #starry {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+      display: none;
+      background: radial-gradient(ellipse at bottom, #0b1220 0%, #090a0f 100%);
+    }
+    html.dark #starry { display: block; }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      opacity: 0.8;
+      animation: twinkle 2s infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.3; }
+      to { opacity: 1; }
+    }
+
+    .shooting-star {
+      position: absolute;
+      width: 120px;
+      height: 2px;
+      background: linear-gradient(90deg, white, transparent);
+      opacity: 0.8;
+      transform: rotate(315deg);
+      animation: shoot 1.5s ease-out forwards;
+    }
+    @keyframes shoot {
+      from { transform: translate(0,0) rotate(315deg); opacity:1; }
+      to { transform: translate(-400px,400px) rotate(315deg); opacity:0; }
+    }
+
+    /* ===== Layout ===== */
+    .container { max-width:1100px; margin:0 auto; padding:20px; }
+    header { position:sticky; top:0; backdrop-filter: blur(6px); background: var(--panel); border-bottom: 1px solid var(--glass-border); z-index:50; }
+    .nav-inner { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+
+    .brand { font-weight:700; letter-spacing:-0.4px; display:inline-flex; align-items:center; gap:10px; cursor:pointer; }
+    .brand .logo {
+      width:36px; height:36px; border-radius:8px;
+      background:linear-gradient(135deg,var(--accent1),var(--accent2));
+      box-shadow: 0 6px 16px rgba(124,58,237,0.15);
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; color:white; font-size:14px; letter-spacing:-0.5px;
+    }
+
+    nav { display:flex; gap:8px; align-items:center; }
+    .nav-btn { padding:8px 12px; border-radius:12px; font-size:14px; color:var(--muted); border:1px solid transparent; background:transparent; cursor:pointer; }
+    .nav-btn.active { background: rgba(0,0,0,0.04); border-color: var(--glass-border); color:var(--text); }
+    .nav-actions { display:flex; gap:8px; align-items:center; }
+
+    .hamburger { display:none; border:0; background:transparent; padding:8px; }
+    @media (max-width:820px){
+      nav { display:none; position:absolute; left:0; right:0; top:64px; background:var(--panel); padding:12px; flex-direction:column; border-bottom:1px solid var(--glass-border); }
+      nav.open { display:flex; }
+      .hamburger { display:inline-flex; }
+    }
+
+    /* ===== Hero ===== */
+    .hero { padding:48px 0 40px; display:flex; gap:28px; align-items:center; flex-wrap:wrap; }
+    .hero-left { flex:1; min-width:280px; }
+    .badge { display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px; border:1px solid var(--glass-border); background: rgba(255,255,255,0.4); font-size:13px; }
+    .title { margin:18px 0 12px; font-size:34px; line-height:1.02; font-weight:800; }
+    .title .gradient { background:linear-gradient(90deg,var(--accent1),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; display:inline-block; }
+    .desc { color:#6c788b; max-width:620px; margin-bottom:18px; }
+    .cta { display:flex; gap:10px; flex-wrap:wrap; }
+
+    .btn-primary { display:inline-flex; gap:8px; align-items:center; background:linear-gradient(90deg,var(--accent1),var(--accent2)); color:white; padding:10px 14px; border-radius:12px; box-shadow: var(--card-shadow); border:0; cursor:pointer; }
+    .btn-ghost { padding:10px 14px; border-radius:12px; border:1px solid var(--glass-border); color:var(--text); background:transparent; cursor:pointer; }
+
+    .hero-right { width:360px; max-width:40%; min-width:260px; }
+    .snapshot { border-radius:20px; padding:20px; border:1px solid var(--glass-border); background:var(--panel); box-shadow: var(--card-shadow); text-align:center; }
+
+    /* ===== Sections ===== */
+    section { padding:48px 0; }
+    h2 { margin:0 0 14px; font-size:22px; font-weight:700; }
+
+    /* ===== Projects ===== */
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
+    .card { border-radius:16px; padding:14px; background:var(--panel); border:1px solid var(--glass-border); box-shadow: var(--card-shadow); transition:transform .18s ease, box-shadow .18s ease; }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(2,6,23,0.12); }
+    .mock { height:140px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, rgba(124,58,237,0.12), rgba(236,72,153,0.08)); color:var(--muted); }
+    .tags { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+    .tag { font-size:12px; padding:4px 8px; border-radius:999px; border:1px solid var(--glass-border); }
+
+    /* ===== Experience ===== */
+    .timeline { position:relative; padding-left:20px; display:grid; grid-template-columns: 1fr 1fr; gap:16px;}
+    @media (max-width:600px){ .timeline { grid-template-columns: 1fr; padding-left:0; } }
+    .timeline::before { content:""; position:absolute; left:6px; top:0; bottom:0; width:2px; background:var(--glass-border); }
+    @media (max-width:600px){ .timeline::before { display: none; } }
+    .tl-item { position:relative; margin-bottom:15px; }
+    .dot { position:absolute; left:-2px; top:3px; width:12px; height:12px; border-radius:50%; background:linear-gradient(90deg,var(--accent1),var(--accent2)); box-shadow:0 6px 16px rgba(124,58,237,0.18); }
+    @media (max-width:600px){ .dot { display: none; } }
+    .tl-card { padding:15px; border-radius:12px; border:1px solid var(--glass-border); background:var(--panel); }
+
+    /* ===== Contact ===== */
+    /* contact-grid was removed, using .grid instead. */
+
+    footer { padding:38px 0; border-top:1px solid var(--glass-border); color:#bbbcbe; text-align:center; }
+  </style>
+</head>
+<body>
+  <div id="starry"></div>
+
+  <header>
+    <div class="container nav-inner">
+      <a class="brand" href="#home">
+        <div class="logo">KB</div>
+        <div>
+          <div style="font-size:14px">KEKE</div>
+          <div style="font-size:11px;color:var(--muted)">Designing Experiences, Not Just Screens</div>
+        </div>
+      </a>
+
+      <nav id="nav">
+        <button class="nav-btn" data-target="home">Home</button>
+        <button class="nav-btn" data-target="projects">Projects</button>
+        <button class="nav-btn" data-target="experience">Experience</button>
+        <button class="nav-btn" data-target="contact">Contact</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="nav-btn" title="Toggle theme">🌙</button>
+        <button class="hamburger" id="hambtn" aria-label="menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="container">
+      <div class="hero">
+        <div class="hero-left">
+          <div class="badge">Welcome to my portfolio!</div>
+          <h1 class="title">Hi, I’m <span class="gradient">Keila Benliro</span></h1>
+          <p class="desc">a 3rd-year IT student specializing in UI/UX design, passionate about creating intuitive and user-friendly digital experiences.</p>
+          <div class="cta">
+            <a href="#projects" class="btn-primary">View Projects</a>
+            <a href="#contact" class="btn-ghost">Get in Touch</a>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="snapshot">
+            <img src="keke.png" alt="Keila Benliro" style="width:90%; border-radius:14px;">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="container">
+      <h2>Projects</h2>
+      <div class="grid">
+
+        <div class="card">
+          <div class="mock">
+            <img src="westernbites2.png" alt="WesternBites" style="width:100%; height:180px; object-fit:contain; background:#fff; border-radius:10px;">
+          </div>
+          <h3>WesternBites</h3>
+          <p>A food ordering app built with the MERN stack.</p>
+          <div class="tags">
+            <span class="tag">MongoDB</span>
+            <span class="tag">Express</span>
+            <span class="tag">React</span>
+            <span class="tag">Node.js</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="mock">
+            <img src="emergo2.png" alt="EmerGo" style="width:100%; height:180px; object-fit:contain; background:#fff; border-radius:10px;">
+          </div>
+          <h3>EmerGo</h3>
+          <p>A mobile app prototype for emergency hotlines connecting users with services fast.</p>
+          <div class="tags">
+            <span class="tag">UI/UX</span>
+            <span class="tag">Mobile App</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="mock">
+            <img src="awesome.png" alt="AwesomeToDos" style="width:100%; height:180px; object-fit:contain; background:#fff; border-radius:10px;">
+          </div>
+          <h3>AwesomeToDos</h3>
+          <p>A minimal to-do web app built to explore CRUD functions and creative UI design.</p>
+          <div class="tags">
+            <span class="tag">Web App</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">CRUD</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="mock">
+            <img src="Home.png" alt="Student Portal" style="width:100%; height:180px; object-fit:contain; background:#fff; border-radius:10px;">
+          </div>
+          <h3>Student Portal</h3>
+          <p>A web-based system for students to log in and view their grades securely.</p>
+          <div class="tags">
+            <span class="tag">Web App</span>
+            <span class="tag">PHP</span>
+            <span class="tag">MySQL</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="mock">
+            <img src="cwt.png" alt="Cheers Without Tears" style="width:100%; height:180px; object-fit:contain; background:#fff; border-radius:10px;">
+          </div>
+          <h3>Cheers Without Tears</h3>
+          <p>A business plan and brand identity design for a mobile mocktail business based in Iloilo City.</p>
+          <div class="tags">
+            <span class="tag">Branding</span>
+            <span class="tag">Design</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="experience" class="container">
+      <h2>Project Leadership & Skills</h2>
+      <div class="timeline">
+        
+        <div class="tl-item">
+          <div class="dot"></div>
+          <div class="tl-card">
+            <h3>Team Leader & Lead UI/UX Designer</h3>
+            <p style="color:var(--muted);font-size:14px;margin:5px 0;">WesternBites Food Ordering App | Project Role</p>
+            <p style="font-size:14px;">Led a 6-person team in the full-stack development (MERN) of a food ordering app. As one of the ui/ux designer, I was responsible for the high-fidelity UI/UX and user testing strategy.</p>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="dot"></div>
+          <div class="tl-card">
+            <h3>Project Lead & Mobile UI/UX Designer</h3>
+            <p style="color:var(--muted);font-size:14px;margin:5px 0;">EmerGo Emergency Hotline App | Prototype Project</p>
+            <p style="font-size:14px;">Managed the concept development and prototyping process. Designed the core user flows and high-impact interface elements for fast emergency connection.</p>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="dot"></div>
+          <div class="tl-card">
+            <h3>Designer & Frontend Developer</h3>
+            <p style="color:var(--muted);font-size:14px;margin:5px 0;">AwesomeToDos Web App | Personal Project</p>
+            <p style="font-size:14px;">Focused on creating a minimal and aesthetically pleasing UI while implementing core CRUD functions using JavaScript. Explored creative use of modern CSS.</p>
+          </div>
+        </div>
+
+        <div class="tl-item">
+          <div class="dot"></div>
+          <div class="tl-card">
+            <h3>Team Leader & System Architect</h3>
+            <p style="color:var(--muted);font-size:14px;margin:5px 0;">Student Portal Web System | Academic Project</p>
+            <p style="font-size:14px;">Directed the design and backend implementation (PHP/MySQL) for a secure grade viewing system, ensuring robust database interaction and user authentication.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="container">
+      <h2>Get in Touch</h2>
+      <p style="max-width:600px; margin-bottom:20px;">I'm currently open to new opportunities and collaborations. Feel free to reach out—I'd love to chat about your next project!</p>
+
+      <div class="grid">
+        <a href="http://keilabenliro21@gmail.com" class="card" style="text-align:center;">
+          <h3 style="margin-top:0;">Email Me</h3>
+          <p style="color:var(--accent1); font-weight:600;">keilabenliro21@gmail.com</p>
+        </a>
+
+        <a href="https://www.linkedin.com/in/keila-benliro-423820370/" target="_blank" class="card" style="text-align:center;">
+          <h3 style="margin-top:0;">Connect on LinkedIn</h3>
+          <p style="color:var(--accent1); font-weight:600;">Keila Benliro</p>
+        </a>
+
+        <a href="https://www.figma.com/design/K0IurhbIFm1u8aljUeozdH/Emergency-Call?node-id=25-210&p=f&t=H6stkNNiUNths38Z-0 target="_blank" class="card" style="text-align:center;">
+          <h3 style="margin-top:0;">View my Design Work</h3>
+          <p style="color:var(--accent1); font-weight:600;">Some of my work</p>
+        </a>
+
+        <a href="https://www.canva.com/design/DAG2-hVS2PI/2BEVcrAUeTPf3pYYL66hVQ/edit?ui=eyJBIjp7fX0" target="_blank" class="card" style="text-align:center;">
+          <h3 style="margin-top:0;">Download Resume</h3>
+          <p style="color:var(--accent1); font-weight:600;">(PDF)</p>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2025 Keila Benliro • Designed with love, caffeine, and a dash of chaos 💫</p>
+  </footer>
+
+  <script>
+    // Toggle mobile menu
+    document.getElementById('hambtn').addEventListener('click',()=>document.getElementById('nav').classList.toggle('open'));
+
+    // Smooth scroll and active state
+    document.querySelectorAll('[data-target]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const id=btn.getAttribute('data-target');
+        // Ensure the ID exists before attempting to scroll
+        const targetElement = document.getElementById(id);
+        if (targetElement) {
+            targetElement.scrollIntoView({behavior:'smooth'});
+            // Update active state
+            document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            // Close mobile menu
+            document.getElementById('nav').classList.remove('open');
+        }
+      });
+    });
+
+    // Theme toggle
+    const tbtn=document.getElementById('themeToggle');
+    // Set initial icon based on system/saved preference
+    if (document.documentElement.classList.contains('dark')) {
+        tbtn.textContent = '☀️';
+    } else {
+        tbtn.textContent = '🌙';
+    }
+
+    tbtn.addEventListener('click',()=>{
+      document.documentElement.classList.toggle('dark');
+      // Update icon based on new state
+      tbtn.textContent=document.documentElement.classList.contains('dark')?'☀️':'🌙';
+    });
+
+    // Starry sky
+    const starry=document.getElementById('starry');
+    function createStars(){
+      for(let i=0;i<70;i++){
+        const s=document.createElement('div');
+        s.className='star';
+        const size=Math.random()*2+1;
+        s.style.width=size+'px';
+        s.style.height=size+'px';
+        s.style.top=Math.random()*100+'%';
+        s.style.left=Math.random()*100+'%';
+        s.style.animationDuration=(1+Math.random()*3)+'s';
+        starry.appendChild(s);
+      }
+    }
+    function createShootingStar(){
+      const st=document.createElement('div');
+      st.className='shooting-star';
+      st.style.top=Math.random()*50+'%';
+      st.style.left=Math.random()*100+'%';
+      starry.appendChild(st);
+      setTimeout(()=>st.remove(),1500);
+    }
+    createStars();
+    setInterval(createShootingStar,4000);
+  </script>
+</body>
+</html>
